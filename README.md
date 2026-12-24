@@ -14,9 +14,9 @@ This repository contains independent Python scripts and OCI Functions for invent
 | [Volume backup utilities](./volumes/list_backups/README.md) | Lists backups, estimates usage cost, and includes a destructive old-backup cleanup script. |
 | [Cost analysis](./cost-analysis/README.md) | Queries OCI usage and documents the optional email helper. |
 | [Public IP / Cloud Guard mapping](./list_pub_ip/README.md) | Correlates public IPs with Cloud Guard findings. |
-| `announcements/` | Reports OCI announcements and instance maintenance events. |
-| `CloudGuard/` | Exports Cloud Guard score and recommendation information. |
-| `VSS/` | Collects Vulnerability Scanning Service findings into a workbook. |
+| [Announcements](./announcements/README.md) | Reports OCI announcements and scheduled instance maintenance events. |
+| [Cloud Guard](./CloudGuard/README.md) | Exports accessible Cloud Guard problems and security scores. |
+| [Vulnerability Scanning Service](./VSS/README.md) | Collects host-agent vulnerability scan findings for a selected compartment. |
 | [VCN utilities](./vcn/README.md) | Lists public IPs and includes an interactive VCN-creation example. |
 | [OCI ICMP alerts](./OCI_ICMP_Alerts_Python/) | OCI Function that looks up an instance's private IP and publishes an alert to OCI Notifications. |
 | [OIC start/stop](./OIC_auto_start_and_stop/) | OCI Function that starts or stops Oracle Integration instances. |
