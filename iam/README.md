@@ -1,20 +1,26 @@
-# OCI_Python
-Repository for OCI Python
+# Classic IAM and Identity Domains
 
-># Prerequisties
->Need to know about the API Fingerprints and adding all the fingerprints in config file
+[`iam_with_and_without_domains.py`](./iam_with_and_without_domains.py) is an interactive example for OCI identity administration. It distinguishes classic IAM users/groups from Identity Domain operations and uses OCI SDK profile configuration to connect to the selected tenancy.
 
-## 1. OCI IAM (Identity and Access Management)
-OCI IAM is being evolved from the Identity to Identity with Domains.
-Listed the diiferneces between the Identity with and without Domains in below figure.
+## Setup
 
-![image](https://github.com/user-attachments/assets/e7c3dc20-8be4-46d9-881e-3bf6e39d5deb)
+Install the common dependencies from the [repository setup guide](../README.md), configure `%USERPROFILE%\.oci\config`, and review the profile-selection prompts and operation menu before running:
 
-For more information on OCI IAM kindly refer the documentation provied by the Oracle Docs (https://docs.oracle.com/en-us/iaas/Content/Identity/home.htm)
+```powershell
+python .\iam\iam_with_and_without_domains.py
+```
 
+The script performs administrative operations. Use a test tenancy first and verify the selected profile, identity type, target user/group, and requested operation.
 
+## Permissions
 
-The code I have written basically provides a gist on the backend api response of the IAM with and without domains.
-The code that refers to IAM not in Identity Domain have to be federated with the IDCS provider then only it can give a wholesome experience.
-The Identity Domain code mostly provides the basic operation of creation of user, adding the user to group, deletion of user & creation of group, adding users to the particular groups, deletion of group.
-It has the ability to work on multiple tenancies to create the repetitive tasks rather than logging in to each tenancy and creation of users and groups.
+For classic IAM, grant only the user/group permissions needed by the operation. Example starting statements:
+
+```text
+Allow group <identity-operators> to read users in tenancy
+Allow group <identity-operators> to read groups in tenancy
+Allow group <identity-operators> to manage users in tenancy
+Allow group <identity-operators> to manage groups in tenancy
+```
+
+Identity Domain API access additionally depends on the appropriate domain-level administrator role. Classic IAM tenancy policies do not by themselves grant Identity Domain SCIM access. See the [user automation guide](../user/README.md) for additional operational cautions.

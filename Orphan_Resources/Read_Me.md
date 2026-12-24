@@ -1,79 +1,27 @@
-# Orphan Resource Finder for Oracle Cloud Infrastructure (OCI)
+# Orphan resource inventory
 
-## Overview
+[`orphanResources.py`](./orphanResources.py) scans subscribed regions and active compartments for unattached block and boot volumes, load balancers without backend sets/backends, and available reserved or ephemeral public IPs. It writes `Orphan_Resources.xlsx` in the current working directory with one worksheet per resource type. The script makes read-only OCI calls; it does not delete resources.
 
-This Python script identifies orphaned resources in Oracle Cloud Infrastructure (OCI), including:
+## Setup and run
 
-- **Block Volumes** (Unattached)
-- **Boot Volumes** (Unattached)
-- **Load Balancers** (With no backends)
-- **Public IPs** (Available but not assigned)
+Install the common dependencies from the [repository setup guide](../README.md), configure the OCI SDK `DEFAULT` profile, and run from the repository root:
 
-The script gathers these details across multiple regions and compartments and saves them in an Excel file.
-
-## Prerequisites
-
-- Python 3.x installed
-- Oracle Cloud Infrastructure (OCI) SDK for Python (`oci`)
-- Pandas library (`pandas`)
-- A properly configured OCI credentials file (`~/.oci/config`)
-
-## Installation
-
-1. Clone this repository:
-   ```sh
-   git clone https://github.com/your-repo/orphan-resource-finder.git
-   cd orphan-resource-finder
-   ```
-2. Install dependencies:
-   ```sh
-   pip install oci pandas
-   ```
-
-## Usage
-
-Run the script using:
-
-```sh
-python orphan_resource_finder.py
+```powershell
+python .\Orphan_Resources\orphanResources.py
 ```
 
-## How It Works
+The script discovers the tenancy from the selected profile and switches regions while scanning. Verify the configured profile and region before running. The IP scan is limited to active child compartments in the current implementation.
 
-1. **Load OCI Configuration**: Reads authentication details from `~/.oci/config`.
-2. **Identify Orphaned Resources**:
-   - Lists all compartments and regions in the tenancy.
-   - Checks for unattached block and boot volumes.
-   - Identifies load balancers with no backends.
-   - Detects reserved and ephemeral public IPs that are not in use.
-3. **Export Results**: Stores findings in `Orphan_Resources.xlsx` with separate sheets for each resource type.
+## IAM access
 
-## Output
+Use a read-only identity with access to the resource types being inventoried. Starting policy examples:
 
-After execution, the script generates an Excel file named `Orphan_Resources.xlsx` containing:
+```text
+Allow group <orphan-resource-readers> to inspect compartments in tenancy
+Allow group <orphan-resource-readers> to read volume-family in tenancy
+Allow group <orphan-resource-readers> to read instance-family in tenancy
+Allow group <orphan-resource-readers> to read virtual-network-family in tenancy
+Allow group <orphan-resource-readers> to read load-balancers in tenancy
+```
 
-- **Orphan Block Volumes**
-- **Orphan Boot Volumes**
-- **Orphan Load Balancers**
-- **Orphan Public IPs**
-
-## Example Output Format
-
-| Region       | Resource Name   | Resource OCID               | Compartment Name |
-| ------------ | --------------- | --------------------------- | ---------------- |
-| us-ashburn-1 | Block Volume 1  | ocid1.volume.oc1..xyz       | CompartmentA     |
-| us-ashburn-1 | Load Balancer 1 | ocid1.loadbalancer.oc1..xyz | CompartmentB     |
-
-## Notes
-
-- Ensure that the **OCI credentials file is correctly configured** before running the script.
-- Modify the script if you need additional filters or resource types.
-
-## Contributions
-
-Feel free to fork and submit pull requests for improvements!
-
-## Author
-
-G Veeravastav
-
+Scope the policies to the required compartments where possible. Confirm the required service permissions for listing resources and their attachments in your tenancy.

@@ -1,38 +1,36 @@
-# 🚨 VM Reboot Alert System on Oracle Cloud Infrastructure (OCI)
+# OCI ICMP alert Function
 
-This project provides a **serverless solution** to detect and alert when a **VM is rebooted from the OS level** in OCI using:
-- Custom log monitoring
-- OCI Functions (Python)
-- Notifications via OCI ONS
-- OCI Connector Hub integration
+This OCI Function processes an alert event and publishes a notification. It reads the instance OCID from `body[0].oracle.instanceid`, looks up the instance's first private IP through its VNICs, adds that IP to the event, and publishes the updated event to OCI Notifications. The alert source is read from `body[0].source`.
 
----
+An external log/monitoring rule and Connector Hub can provide the HTTP-triggered function with reboot-alert events. The function itself does not monitor VM logs.
 
-## 🧩 Features
+## Configuration and deployment
 
-- ✅ Detects VM reboots using log pattern matching
-- ✅ Sends email or push alerts via ONS
-- ✅ Fetches VM private IPs dynamically
-- ✅ 100% serverless – minimal infrastructure
-- ✅ Built for **Linux-based VMs**
+The function uses a resource principal; it does not use a local API-key profile. Before deploying:
 
----
+1. Review `func.yaml` and deploy the function in an OCI Functions application with the required networking.
+2. Replace the `topic_id` value in [`func.py`](./func.py) with the Notifications topic OCID for the target environment. The checked-in OCID is environment-specific.
+3. Configure a dynamic group for the function and grant only the needed permissions.
+4. Deploy using the OCI Functions tooling for your application, for example:
 
-## 🔧 Architecture Overview
+   ```powershell
+   fn deploy --app <functions-application>
+   ```
 
-1. **Custom Log Group & Agent Configuration**:
-   - Monitors `/var/log/*` for reboot patterns
-   - Collects logs using OCI Logging agent
+The function's `requirements.txt` installs the OCI SDK and FDK.
 
-2. **OCI Function (Python)**:
-   - Triggered via Connector Hub
-   - Parses reboot event, fetches instance private IP
-   - Publishes alert message to OCI Notification Topic (ONS)
+## IAM starting point
 
-3. **Connector Hub**:
-   - Connects the log search query with the OCI Function
+The function reads instance and VNIC information and publishes to a Notifications topic. A starting policy pattern is:
 
-4. **ONS Notification**:
-   - Sends alert to subscribed email or webhook
+```text
+Allow dynamic-group <function-dynamic-group> to read instance-family in compartment <target-compartment>
+Allow dynamic-group <function-dynamic-group> to read virtual-network-family in compartment <target-compartment>
+Allow dynamic-group <function-dynamic-group> to use ons-topics in compartment <topic-compartment>
+```
 
----
+Adjust compartments to match the instance and topic locations, and verify resource types and permissions against OCI IAM documentation. Do not reuse a user API-key policy for the function's resource principal.
+
+## Input and output
+
+The HTTP-triggered function expects an array whose first item contains `oracle.instanceid` and `source`. It publishes that first item after adding an `ip` property, then returns `{"response":"email-sent"}` as an acknowledgement; the function publishes to Notifications rather than sending email directly. Validate the payload and configured topic with a non-production function before connecting a production alert source.
